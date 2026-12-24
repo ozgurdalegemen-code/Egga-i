@@ -5,7 +5,7 @@ from google import genai
 app = Flask(__name__)
 client = genai.Client()  # anahtarı GEMINI_API_KEY ortam değişkeninden okur
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-KIMLIK = "Sen kullanıcının kendi yapay zeka asistanısın. Samimi ve kısa cevap ver."
+KIMLIK = "Senin adın egg.ai. Kullanıcının yapay zeka asistanısın. Samimi ve kısa cevap ver."
 
 @app.get("/")
 def ana_sayfa():

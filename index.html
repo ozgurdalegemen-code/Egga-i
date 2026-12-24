@@ -14,6 +14,12 @@ p{white-space:pre-wrap;padding:10px 14px;border-radius:14px;border:1px solid #88
 form{display:flex;gap:8px;padding:12px}
 input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #8888}
 input{flex:1;min-width:0}
+p{animation:gel .3s ease-out}
+@keyframes gel{from{opacity:0;transform:translateY(12px)}}
+.nokta{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:currentColor;animation:zipla 1s infinite}
+.nokta:nth-child(2){animation-delay:.15s}
+.nokta:nth-child(3){animation-delay:.3s}
+@keyframes zipla{0%,60%,100%{opacity:.3}30%{opacity:1;transform:translateY(-6px)}}
 </style>
 </head>
 <body>
@@ -22,6 +28,15 @@ input{flex:1;min-width:0}
 <form id="f"><input id="m" placeholder="Bir şey sor" autocomplete="off"><button>Gönder</button></form>
 <script>
 const gecmis = [];
+const daktilo = (p, yazi) => {
+  let i = 0;
+  const adim = Math.max(1, Math.ceil(yazi.length / 300));
+  p.textContent = "";
+  const t = setInterval(() => {
+    i += adim; p.textContent = yazi.slice(0, i); akis.scrollTop = akis.scrollHeight;
+    if (i >= yazi.length) clearInterval(t);
+  }, 20);
+};
 const ekle = (yazi, sinif) => {
   const p = document.createElement("p");
   p.textContent = yazi; p.className = sinif || "";
@@ -33,11 +48,12 @@ f.onsubmit = async e => {
   const mesaj = m.value.trim(), dugme = f.querySelector("button");
   if (!mesaj || dugme.disabled) return;
   ekle(mesaj, "ben"); m.value = ""; dugme.disabled = true;
-  const p = ekle("Yazıyor…");
+  const p = ekle("");
+  p.innerHTML = '<span class="nokta"></span>'.repeat(3);
   try {
     const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis})});
     const v = await r.json();
-    p.textContent = v.cevap || v.hata;
+    daktilo(p, v.cevap || v.hata);
     if (v.cevap) gecmis.push({rol:"user", yazi:mesaj}, {rol:"model", yazi:v.cevap});
   } catch { p.textContent = "Bağlantı kurulamadı, tekrar dene."; }
   dugme.disabled = false;

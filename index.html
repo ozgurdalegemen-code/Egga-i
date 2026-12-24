@@ -35,6 +35,10 @@ header img{height:36px}
 .nokta:nth-child(2){animation-delay:.15s}.nokta:nth-child(3){animation-delay:.3s}
 @keyframes gel{from{opacity:0;transform:translateY(12px)}}
 @keyframes zipla{0%,60%,100%{opacity:.3}30%{opacity:1;transform:translateY(-6px)}}
+.satir{display:flex;gap:4px}
+aside .satir button:last-child{width:auto;flex:none}
+.araclar{display:flex;gap:6px;margin:-8px 0 12px}
+.araclar button{font-size:13px;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -46,65 +50,171 @@ header img{height:36px}
 <div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
 <form id="f">
 <label title="Fotoğraf ekle"><span id="simge">📷</span><input id="dosya" type="file" accept="image/*" hidden></label>
-<input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="mik" type="button" title="Sesle yaz">🎤</button>
+<input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="dur" type="button" hidden>⏹ Durdur</button><button id="mik" type="button" title="Sesle yaz">🎤</button>
 </form>
 </main>
 </div>
 <script>
-let sohbetler = [], aktif = null, foto = null, mesgul = false;
+let sohbetler = [], aktif = null, foto = null, mesgul = false, son = null, iptal = null, bitir = null;
 try { sohbetler = JSON.parse(localStorage.getItem("sohbetler")) || []; } catch {}
-const kaydet = () => { try { localStorage.setItem("sohbetler", JSON.stringify(sohbetler)); } catch {} };
-
+const kaydet = () => {
+  try { localStorage.setItem("sohbetler", JSON.stringify(sohbetler)); }
+  catch { alert("Sohbet kaydedilemedi, depolama dolmuş olabilir. Eski sohbetleri sil."); }
+};
+async function kucult(veri) {
+  const i = new Image(); i.src = "data:image/jpeg;base64," + veri; await i.decode();
+  const oran = Math.min(1, 400 / Math.max(i.width, i.height));
+  const c = document.createElement("canvas");
+  c.width = i.width * oran; c.height = i.height * oran;
+  c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .7).split(",")[1];
+}
+const asagi = () => akis.scrollTop = akis.scrollHeight;
+const buton = (ad, tikla) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = ad; b.onclick = tikla;
+  return b;
+};
 function ekle(yazi, sinif, resim) {
   const p = document.createElement("p");
   p.className = sinif || "";
   if (resim) { const i = new Image(); i.src = "data:image/jpeg;base64," + resim; p.append(i); }
-  p.append(yazi);
-  akis.append(p); akis.scrollTop = akis.scrollHeight;
+  p.append(yazi); akis.append(p); asagi();
   return p;
 }
 function ciz(p, yazi) {
+  const d = yazi.match(/```dosya:([^\n]+)\n([\s\S]*?)\n```/);
+  if (d) {
+    const ad = d[1].trim(), l = document.createElement("a");
+    l.href = URL.createObjectURL(new Blob([d[2]], {type:"text/plain;charset=utf-8"}));
+    l.download = ad; l.textContent = "📄 " + ad + " indir"; l.style.color = "inherit";
+    p.textContent = yazi.replace(d[0], "").trim() + "\n"; p.append(l); asagi();
+    return true;
+  }
   const svg = yazi.match(/<svg[\s\S]*<\/svg>/i);
   if (!svg) return false;
   const adres = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg[0]);
   const resim = new Image(), link = document.createElement("a");
-  resim.src = adres; resim.alt = "egg.ai çizimi";
-  resim.style.cssText = "width:320px;max-width:100%;background:#fff";
-  resim.onload = () => akis.scrollTop = akis.scrollHeight;
-  resim.onerror = () => { p.textContent = "Çizim bozuk çıktı, tekrar iste."; };
+  resim.src = adres; resim.style.cssText = "width:320px;max-width:100%;background:#fff";
+  resim.onload = asagi;
+  resim.onerror = () => { p.textContent = "Çizim bozuk çıktı, yeniden oluştur."; };
   link.href = adres; link.download = "egg-ai.svg"; link.textContent = "İndir"; link.style.color = "inherit";
   p.textContent = ""; p.append(resim, link);
   return true;
 }
+function araclar(yazi, yenile) {
+  document.querySelectorAll(".yenile").forEach(b => b.remove());
+  const d = document.createElement("div");
+  d.className = "araclar";
+  const k = buton("📋 Kopyala", async () => {
+    try { await navigator.clipboard.writeText(yazi); k.textContent = "✅ Kopyalandı"; }
+    catch { k.textContent = "Kopyalanamadı"; }
+    setTimeout(() => k.textContent = "📋 Kopyala", 1500);
+  });
+  d.append(k);
+  if (yenile) { const y = buton("🔄 Yeniden oluştur", yeniden); y.className = "yenile"; d.append(y); }
+  akis.append(d); asagi();
+}
 function liste() {
   yan.innerHTML = "";
-  const dugme = (ad, secili, tikla) => {
-    const b = document.createElement("button");
-    b.textContent = ad; b.className = secili ? "secili" : "";
-    b.onclick = () => { if (!mesgul) { tikla(); if (innerWidth <= 600) govde.classList.add("kapali"); } };
-    yan.append(b);
-  };
-  dugme("➕ Yeni sohbet", false, () => ac(null));
-  sohbetler.forEach(s => dugme(s.ad, s === aktif, () => ac(s)));
+  const tikla = is => () => { if (!mesgul) { is(); if (innerWidth <= 600) govde.classList.add("kapali"); } };
+  yan.append(buton("➕ Yeni sohbet", tikla(() => ac(null))));
+  sohbetler.forEach(s => {
+    const satir = document.createElement("div"), ad = buton(s.ad, tikla(() => ac(s)));
+    satir.className = "satir"; ad.className = s === aktif ? "secili" : "";
+    const sil = buton("🗑", () => {
+      if (mesgul || !confirm("Bu sohbet silinsin mi?")) return;
+      sohbetler = sohbetler.filter(x => x !== s); kaydet();
+      if (s === aktif) ac(null); else liste();
+    });
+    sil.title = "Sohbeti sil";
+    satir.append(ad, sil); yan.append(satir);
+  });
 }
 function ac(s) {
-  aktif = s; akis.innerHTML = "";
-  if (s) s.mesajlar.forEach(x => {
-    const p = ekle(x.yazi, x.rol === "user" ? "ben" : "");
-    if (x.rol === "model") ciz(p, x.yazi);
+  aktif = s; son = null; akis.innerHTML = "";
+  if (s) s.mesajlar.forEach((x, i) => {
+    const p = ekle(x.resim ? x.yazi.replace("📷 ", "") : x.yazi, x.rol === "user" ? "ben" : "", x.resim);
+    if (x.rol !== "model") return;
+    ciz(p, x.yazi);
+    const soru = s.mesajlar[i - 1].yazi, sonMu = i === s.mesajlar.length - 1;
+    if (sonMu && !soru.startsWith("📷")) son = {mesaj:soru, resim:null, kayitli:true, cevapEl:p};
+    araclar(x.yazi, sonMu && son);
   });
   liste();
 }
+function mesgulYap(v) { mesgul = v; gonder.hidden = v; dur.hidden = !v; }
 function daktilo(p, yazi) {
-  let i = 0; p.textContent = "";
-  const t = setInterval(() => {
-    i += 2; p.textContent = yazi.slice(0, i); akis.scrollTop = akis.scrollHeight;
-    if (i >= yazi.length) clearInterval(t);
-  }, 20);
+  return new Promise(tamam => {
+    let i = 0; p.textContent = "";
+    const t = setInterval(() => {
+      i += 2; p.textContent = yazi.slice(0, i); asagi();
+      if (i >= yazi.length) { clearInterval(t); bitir = null; tamam(yazi); }
+    }, 20);
+    bitir = () => { clearInterval(t); bitir = null; tamam(yazi.slice(0, i)); };
+  });
 }
-sil.onclick = () => { foto = null; onizleme.hidden = true; };
-menu.onclick = () => govde.classList.toggle("kapali");
-if (innerWidth <= 600) govde.classList.add("kapali");
+async function sor() {
+  mesgulYap(true);
+  document.querySelectorAll(".yenile").forEach(b => b.remove());
+  const {mesaj, resim} = son;
+  const gecmis = aktif ? aktif.mesajlar.slice(-20).map(({rol, yazi}) => ({rol, yazi})) : [];
+  const p = son.cevapEl = ekle("");
+  p.innerHTML = '<span class="nokta"></span>'.repeat(3);
+  iptal = new AbortController();
+  try {
+    const r = await fetch("/sohbet", {method:"POST", signal:iptal.signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis, foto:resim})});
+    const v = await r.json();
+    if (!v.cevap) { p.textContent = v.hata; araclar(v.hata, true); }
+    else {
+      const yazi = ciz(p, v.cevap) ? v.cevap : await daktilo(p, v.cevap);
+      if (!aktif) { aktif = {ad:(mesaj || "Fotoğraf").slice(0, 30), mesajlar:[]}; sohbetler.unshift(aktif); }
+      const kucuk_resim = resim ? await kucult(resim) : undefined;
+      aktif.mesajlar.push({rol:"user", yazi:(resim ? "📷 " : "") + mesaj, resim:kucuk_resim}, {rol:"model", yazi});
+      son.kayitli = true; kaydet(); liste(); araclar(yazi, true);
+    }
+  } catch (e) {
+    p.textContent = e.name === "AbortError" ? "Yanıt durduruldu." : "Bağlantı kurulamadı, tekrar dene.";
+    araclar(p.textContent, true);
+  }
+  mesgulYap(false);
+}
+function yeniden() {
+  if (mesgul || !son) return;
+  const el = son.cevapEl;
+  if (el.nextElementSibling?.className === "araclar") el.nextElementSibling.remove();
+  el.remove();
+  if (son.kayitli) { aktif.mesajlar.splice(-2); son.kayitli = false; }
+  sor();
+}
+dur.onclick = () => bitir ? bitir() : iptal?.abort();
+
+const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ses = null, dinle = false;
+function sesBitir() {
+  dinle = false; mik.textContent = "🎤"; m.placeholder = "Bir şey sor";
+  if (ses) { ses.onresult = ses.onend = null; ses.abort(); ses = null; }
+}
+function sesBaslat() {
+  const onceki = m.value.trim() ? m.value.trim() + " " : "";
+  ses = new Tanima();
+  ses.lang = "tr-TR"; ses.interimResults = true; ses.continuous = true;
+  ses.onresult = e => { m.value = onceki + [...e.results].map(r => r[0].transcript).join(""); m.scrollLeft = m.scrollWidth; };
+  ses.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    sesBitir();
+    alert(e.error === "not-allowed" ? "Mikrofon izni kapalı. Adres çubuğunun solundan izin ver." : "Ses algılanamadı: " + e.error);
+  };
+  ses.onend = () => { if (dinle) sesBaslat(); };
+  ses.start();
+}
+mik.onclick = () => {
+  if (dinle) return sesBitir();
+  if (!Tanima) return alert("Bu tarayıcı sesle yazmayı desteklemiyor. Chrome ile dene.");
+  dinle = true; mik.textContent = "⏹️"; m.placeholder = "Dinliyorum, konuş…";
+  sesBaslat();
+};
+
 dosya.onchange = async () => {
   if (!dosya.files[0]) return;
   try {
@@ -114,62 +224,24 @@ dosya.onchange = async () => {
     c.width = r.width * oran; c.height = r.height * oran;
     c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
     foto = c.toDataURL("image/jpeg", .85).split(",")[1];
-    kucuk.src = "data:image/jpeg;base64," + foto;
-    onizleme.hidden = false;
+    kucuk.src = "data:image/jpeg;base64," + foto; onizleme.hidden = false;
   } catch { alert("Bu fotoğraf açılamadı. JPG ya da PNG dene."); }
   dosya.value = "";
 };
-f.onsubmit = async e => {
+sil.onclick = () => { foto = null; onizleme.hidden = true; };
+menu.onclick = () => govde.classList.toggle("kapali");
+if (innerWidth <= 600) govde.classList.add("kapali");
+f.onsubmit = e => {
   e.preventDefault();
-  const mesaj = m.value.trim(), resim = foto;
-  if (mesgul || (!mesaj && !resim)) return;
-  mesgul = true; gonder.disabled = true;
-  const gecmis = aktif ? aktif.mesajlar.slice(-20) : [];
-  ekle(mesaj, "ben", resim);
+  const mesaj = m.value.trim();
+  if (mesgul || (!mesaj && !foto)) return;
+  sesBitir();
+  son = {mesaj, resim:foto, kayitli:false};
+  ekle(mesaj, "ben", foto);
   m.value = ""; foto = null; onizleme.hidden = true;
-  const p = ekle("");
-  p.innerHTML = '<span class="nokta"></span>'.repeat(3);
-  try {
-    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis, foto:resim})});
-    const v = await r.json();
-    if (!(v.cevap && ciz(p, v.cevap))) daktilo(p, v.cevap || v.hata);
-    if (v.cevap) {
-      if (!aktif) { aktif = {ad:(mesaj || "Fotoğraf").slice(0, 30), mesajlar:[]}; sohbetler.unshift(aktif); }
-      aktif.mesajlar.push({rol:"user", yazi:(resim ? "📷 " : "") + mesaj}, {rol:"model", yazi:v.cevap});
-      kaydet(); liste();
-    }
-  } catch { p.textContent = "Bağlantı kurulamadı, tekrar dene."; }
-  mesgul = false; gonder.disabled = false;
+  sor();
 };
 liste();
-
-const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
-let ses = null;
-let izinBekliyor = false;
-mik.onclick = async () => {
-  if (ses) return ses.stop();
-  if (izinBekliyor) return;
-  if (!Tanima) return alert("Bu tarayıcı sesle yazmayı desteklemiyor. Chrome ile dene.");
-  izinBekliyor = true;
-  try {
-    const akim = await navigator.mediaDevices.getUserMedia({audio:true});
-    akim.getTracks().forEach(t => t.stop());
-  } catch (e) {
-    izinBekliyor = false;
-    return alert(e.name === "NotAllowedError"
-      ? "Mikrofon izni kapalı. Adres çubuğunun solundaki simgeden Mikrofon'a İzin ver, sayfayı yenile."
-      : "Mikrofon açılamadı (" + e.name + "). Mikrofonun takılı olduğunu kontrol et.");
-  }
-  izinBekliyor = false;
-  const onceki = m.value ? m.value + " " : "";
-  ses = new Tanima();
-  ses.lang = "tr-TR"; ses.interimResults = true; ses.continuous = true;
-  ses.onresult = e => { m.value = onceki + [...e.results].map(r => r[0].transcript).join(""); };
-  ses.onerror = e => { if (e.error !== "aborted") alert("Ses algılanamadı: " + e.error); };
-  ses.onend = () => { ses = null; mik.textContent = "🎤"; m.placeholder = "Bir şey sor"; };
-  ses.start(); mik.textContent = "⏹️"; m.placeholder = "Dinliyorum, konuş…";
-};
-f.addEventListener("submit", () => { if (ses) { ses.onresult = null; ses.abort(); } });
 </script>
 </body>
 </html>

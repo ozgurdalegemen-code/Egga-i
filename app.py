@@ -1,9 +1,10 @@
 import os
 from flask import Flask, request, jsonify, send_file
 from google import genai
+from google.genai import types
 
 app = Flask(__name__)
-client = genai.Client()  # anahtarı GEMINI_API_KEY ortam değişkeninden okur
+client = genai.Client(http_options=types.HttpOptions(timeout=30000))  # anahtarı GEMINI_API_KEY ortam değişkeninden okur
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 KIMLIK = "Senin adın egg.ai. Kullanıcının yapay zeka asistanısın. Samimi ve kısa cevap ver."
 
@@ -17,17 +18,21 @@ def sohbet():
     mesaj = str(veri.get("mesaj", "")).strip()
     if not mesaj:
         return jsonify(hata="Mesaj boş."), 400
+    gecmis = veri.get("gecmis", [])[-20:]
+    icerik = [{"role": g["rol"], "parts": [{"text": g["yazi"]}]} for g in gecmis]
+    icerik.append({"role": "user", "parts": [{"text": mesaj}]})
+    print("Mesaj geldi, Gemini'ye soruluyor", flush=True)
     try:
-        cevap = client.interactions.create(
+        cevap = client.models.generate_content(
             model=MODEL,
-            input=mesaj,
-            system_instruction=KIMLIK,
-            previous_interaction_id=veri.get("onceki"),
+            contents=icerik,
+            config=types.GenerateContentConfig(system_instruction=KIMLIK),
         )
-        return jsonify(cevap=cevap.output_text, id=cevap.id)
+        print("Gemini cevap verdi", flush=True)
+        return jsonify(cevap=cevap.text or "Boş cevap geldi.")
     except Exception as e:
         app.logger.exception(e)
-        return jsonify(hata="Cevap alınamadı. Render'da Logs kısmına bak."), 500
+        return jsonify(hata=f"Hata: {type(e).__name__}: {str(e)[:300]}"), 500
 
 if __name__ == "__main__":
     app.run(debug=False)

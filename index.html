@@ -21,7 +21,7 @@ input{flex:1;min-width:0}
 <div id="akis"></div>
 <form id="f"><input id="m" placeholder="Bir şey sor" autocomplete="off"><button>Gönder</button></form>
 <script>
-let onceki = null;
+const gecmis = [];
 const ekle = (yazi, sinif) => {
   const p = document.createElement("p");
   p.textContent = yazi; p.className = sinif || "";
@@ -35,10 +35,10 @@ f.onsubmit = async e => {
   ekle(mesaj, "ben"); m.value = ""; dugme.disabled = true;
   const p = ekle("Yazıyor…");
   try {
-    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, onceki})});
+    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis})});
     const v = await r.json();
     p.textContent = v.cevap || v.hata;
-    if (v.id) onceki = v.id;
+    if (v.cevap) gecmis.push({rol:"user", yazi:mesaj}, {rol:"model", yazi:v.cevap});
   } catch { p.textContent = "Bağlantı kurulamadı, tekrar dene."; }
   dugme.disabled = false;
 };

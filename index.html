@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benim Yapay Zekam</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0 auto;max-width:640px;height:100dvh;display:flex;flex-direction:column;font:16px system-ui,sans-serif}
+h1{font-size:20px;padding:0 16px}
+#akis{flex:1;overflow-y:auto;padding:0 16px}
+p{white-space:pre-wrap;padding:10px 14px;border-radius:14px;border:1px solid #8886;width:fit-content;max-width:85%}
+.ben{margin-left:auto;background:#1d6fd8;color:#fff}
+form{display:flex;gap:8px;padding:12px}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #8888}
+input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<h1>Benim Yapay Zekam</h1>
+<div id="akis"></div>
+<form id="f"><input id="m" placeholder="Bir şey sor" autocomplete="off"><button>Gönder</button></form>
+<script>
+let onceki = null;
+const ekle = (yazi, sinif) => {
+  const p = document.createElement("p");
+  p.textContent = yazi; p.className = sinif || "";
+  akis.append(p); akis.scrollTop = akis.scrollHeight;
+  return p;
+};
+f.onsubmit = async e => {
+  e.preventDefault();
+  const mesaj = m.value.trim(), dugme = f.querySelector("button");
+  if (!mesaj || dugme.disabled) return;
+  ekle(mesaj, "ben"); m.value = ""; dugme.disabled = true;
+  const p = ekle("Yazıyor…");
+  try {
+    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, onceki})});
+    const v = await r.json();
+    p.textContent = v.cevap || v.hata;
+    if (v.id) onceki = v.id;
+  } catch { p.textContent = "Bağlantı kurulamadı, tekrar dene."; }
+  dugme.disabled = false;
+};
+</script>
+</body>
+</html>

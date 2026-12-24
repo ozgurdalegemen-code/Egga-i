@@ -1,5 +1,6 @@
 import os
 import base64
+from datetime import date
 from flask import Flask, request, jsonify, send_file
 from google import genai
 from google.genai import types
@@ -33,13 +34,22 @@ def sohbet():
     icerik.append({"role": "user", "parts": parcalar})
     print("Mesaj geldi, Gemini'ye soruluyor", flush=True)
     try:
-        cevap = client.models.generate_content(
-            model=MODEL,
-            contents=icerik,
-            config=types.GenerateContentConfig(system_instruction=KIMLIK),
-        )
+        talimat = KIMLIK + f" Bugünün tarihi {date.today()}. Haber, meme ya da güncel bir şey sorulursa Google'da ara."
+        def sor(araclar):
+            return client.models.generate_content(
+                model=MODEL,
+                contents=icerik,
+                config=types.GenerateContentConfig(system_instruction=talimat, tools=araclar),
+            )
+        not_ = ""
+        try:
+            cevap = sor([types.Tool(google_search=types.GoogleSearch())])
+        except Exception as e:
+            app.logger.warning("Arama çalışmadı: %s", e)
+            cevap = sor(None)
+            not_ = "\n\n(Güncel arama şu an çalışmadı, bilgi eski olabilir.)"
         print("Gemini cevap verdi", flush=True)
-        return jsonify(cevap=cevap.text or "Boş cevap geldi.")
+        return jsonify(cevap=(cevap.text or "Boş cevap geldi.") + not_)
     except Exception as e:
         app.logger.exception(e)
         return jsonify(hata=f"Hata: {type(e).__name__}: {str(e)[:300]}"), 500

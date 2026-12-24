@@ -14,7 +14,12 @@ aside button{display:block;width:100%;text-align:left;margin-bottom:6px;overflow
 aside button{background:transparent;color:inherit;border-color:#555}
 aside .secili{background:#444654}
 #govde{flex:1;min-height:0;display:flex}
-#govde.kapali aside{display:none}
+aside{transition:margin-left .3s ease,visibility .3s}
+#govde.kapali aside{margin-left:-230px;visibility:hidden}
+#onizleme{position:relative;width:fit-content;margin:0 12px;animation:gel .3s ease-out}
+#onizleme[hidden]{display:none}
+#onizleme img{display:block;height:80px;border-radius:10px;border:1px solid #8888}
+#onizleme button{position:absolute;top:-8px;right:-8px;padding:0;width:26px;height:26px;border-radius:50%}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;gap:10px;align-items:center;padding:8px 16px}
 h1{font-size:20px;margin:0}
@@ -38,6 +43,7 @@ header img{height:36px}
 <aside id="yan"></aside>
 <main>
 <div id="akis"></div>
+<div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
 <form id="f">
 <label title="Fotoğraf ekle"><span id="simge">📷</span><input id="dosya" type="file" accept="image/*" hidden></label>
 <input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="mik" type="button" title="Sesle yaz">🎤</button>
@@ -96,6 +102,7 @@ function daktilo(p, yazi) {
     if (i >= yazi.length) clearInterval(t);
   }, 20);
 }
+sil.onclick = () => { foto = null; onizleme.hidden = true; };
 menu.onclick = () => govde.classList.toggle("kapali");
 if (innerWidth <= 600) govde.classList.add("kapali");
 dosya.onchange = async () => {
@@ -107,7 +114,8 @@ dosya.onchange = async () => {
     c.width = r.width * oran; c.height = r.height * oran;
     c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
     foto = c.toDataURL("image/jpeg", .85).split(",")[1];
-    simge.textContent = "✅";
+    kucuk.src = "data:image/jpeg;base64," + foto;
+    onizleme.hidden = false;
   } catch { alert("Bu fotoğraf açılamadı. JPG ya da PNG dene."); }
   dosya.value = "";
 };
@@ -118,7 +126,7 @@ f.onsubmit = async e => {
   mesgul = true; gonder.disabled = true;
   const gecmis = aktif ? aktif.mesajlar.slice(-20) : [];
   ekle(mesaj, "ben", resim);
-  m.value = ""; foto = null; simge.textContent = "📷";
+  m.value = ""; foto = null; onizleme.hidden = true;
   const p = ekle("");
   p.innerHTML = '<span class="nokta"></span>'.repeat(3);
   try {
@@ -137,16 +145,29 @@ liste();
 
 const Tanima = window.SpeechRecognition || window.webkitSpeechRecognition;
 let ses = null;
-mik.onclick = () => {
-  if (!Tanima) return alert("Bu tarayıcı sesle yazmayı desteklemiyor. Chrome ile dene.");
+let izinBekliyor = false;
+mik.onclick = async () => {
   if (ses) return ses.stop();
+  if (izinBekliyor) return;
+  if (!Tanima) return alert("Bu tarayıcı sesle yazmayı desteklemiyor. Chrome ile dene.");
+  izinBekliyor = true;
+  try {
+    const akim = await navigator.mediaDevices.getUserMedia({audio:true});
+    akim.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    izinBekliyor = false;
+    return alert(e.name === "NotAllowedError"
+      ? "Mikrofon izni kapalı. Adres çubuğunun solundaki simgeden Mikrofon'a İzin ver, sayfayı yenile."
+      : "Mikrofon açılamadı (" + e.name + "). Mikrofonun takılı olduğunu kontrol et.");
+  }
+  izinBekliyor = false;
   const onceki = m.value ? m.value + " " : "";
   ses = new Tanima();
-  ses.lang = "tr-TR"; ses.interimResults = true;
+  ses.lang = "tr-TR"; ses.interimResults = true; ses.continuous = true;
   ses.onresult = e => { m.value = onceki + [...e.results].map(r => r[0].transcript).join(""); };
-  ses.onerror = e => { if (e.error === "not-allowed") alert("Mikrofon izni vermen gerekiyor."); };
-  ses.onend = () => { ses = null; mik.textContent = "🎤"; };
-  ses.start(); mik.textContent = "⏹️";
+  ses.onerror = e => { if (e.error !== "aborted") alert("Ses algılanamadı: " + e.error); };
+  ses.onend = () => { ses = null; mik.textContent = "🎤"; m.placeholder = "Bir şey sor"; };
+  ses.start(); mik.textContent = "⏹️"; m.placeholder = "Dinliyorum, konuş…";
 };
 f.addEventListener("submit", () => { if (ses) { ses.onresult = null; ses.abort(); } });
 </script>

@@ -6,58 +6,112 @@
 <title>egg.ai</title>
 <style>
 :root{color-scheme:light dark}
-body{margin:0 auto;max-width:640px;height:100dvh;display:flex;flex-direction:column;font:16px system-ui,sans-serif}
-h1{font-size:20px;padding:0 16px}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;font:16px system-ui,sans-serif}
+aside{width:230px;flex:none;border-right:1px solid #8886;padding:10px;overflow-y:auto}
+aside button{display:block;width:100%;text-align:left;margin-bottom:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.secili{background:#1d6fd8;color:#fff}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:8px 16px}
+h1{font-size:20px;margin:0}
 #akis{flex:1;overflow-y:auto;padding:0 16px}
-p{white-space:pre-wrap;padding:10px 14px;border-radius:14px;border:1px solid #8886;width:fit-content;max-width:85%}
+p{white-space:pre-wrap;padding:10px 14px;border-radius:14px;border:1px solid #8886;width:fit-content;max-width:85%;animation:gel .3s ease-out}
 .ben{margin-left:auto;background:#1d6fd8;color:#fff}
+p img{display:block;max-width:220px;border-radius:8px}
 form{display:flex;gap:8px;padding:12px}
-input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #8888}
-input{flex:1;min-width:0}
-p{animation:gel .3s ease-out}
-@keyframes gel{from{opacity:0;transform:translateY(12px)}}
+input,button,label{font:inherit;padding:10px;border-radius:10px;border:1px solid #8888;cursor:pointer}
+#m{flex:1;min-width:0;cursor:text}
+#menu{display:none}
 .nokta{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:currentColor;animation:zipla 1s infinite}
-.nokta:nth-child(2){animation-delay:.15s}
-.nokta:nth-child(3){animation-delay:.3s}
+.nokta:nth-child(2){animation-delay:.15s}.nokta:nth-child(3){animation-delay:.3s}
+@keyframes gel{from{opacity:0;transform:translateY(12px)}}
 @keyframes zipla{0%,60%,100%{opacity:.3}30%{opacity:1;transform:translateY(-6px)}}
+@media(max-width:600px){#menu{display:block}aside{display:none}aside.acik{display:block}}
 </style>
 </head>
 <body>
-<h1>egg.ai</h1>
+<aside id="yan"></aside>
+<main>
+<header><button id="menu" type="button">☰</button><h1>egg.ai</h1></header>
 <div id="akis"></div>
-<form id="f"><input id="m" placeholder="Bir şey sor" autocomplete="off"><button>Gönder</button></form>
+<form id="f">
+<label title="Fotoğraf ekle"><span id="simge">📷</span><input id="dosya" type="file" accept="image/*" hidden></label>
+<input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button>
+</form>
+</main>
 <script>
-const gecmis = [];
-const daktilo = (p, yazi) => {
-  let i = 0;
-  const adim = Math.max(1, Math.ceil(yazi.length / 300));
-  p.textContent = "";
-  const t = setInterval(() => {
-    i += adim; p.textContent = yazi.slice(0, i); akis.scrollTop = akis.scrollHeight;
-    if (i >= yazi.length) clearInterval(t);
-  }, 20);
-};
-const ekle = (yazi, sinif) => {
+let sohbetler = [], aktif = null, foto = null, mesgul = false;
+try { sohbetler = JSON.parse(localStorage.getItem("sohbetler")) || []; } catch {}
+const kaydet = () => { try { localStorage.setItem("sohbetler", JSON.stringify(sohbetler)); } catch {} };
+
+function ekle(yazi, sinif, resim) {
   const p = document.createElement("p");
-  p.textContent = yazi; p.className = sinif || "";
+  p.className = sinif || "";
+  if (resim) { const i = new Image(); i.src = "data:image/jpeg;base64," + resim; p.append(i); }
+  p.append(yazi);
   akis.append(p); akis.scrollTop = akis.scrollHeight;
   return p;
+}
+function liste() {
+  yan.innerHTML = "";
+  const dugme = (ad, secili, tikla) => {
+    const b = document.createElement("button");
+    b.textContent = ad; b.className = secili ? "secili" : "";
+    b.onclick = () => { if (!mesgul) { tikla(); yan.classList.remove("acik"); } };
+    yan.append(b);
+  };
+  dugme("➕ Yeni sohbet", false, () => ac(null));
+  sohbetler.forEach(s => dugme(s.ad, s === aktif, () => ac(s)));
+}
+function ac(s) {
+  aktif = s; akis.innerHTML = "";
+  if (s) s.mesajlar.forEach(x => ekle(x.yazi, x.rol === "user" ? "ben" : ""));
+  liste();
+}
+function daktilo(p, yazi) {
+  let i = 0; p.textContent = "";
+  const t = setInterval(() => {
+    i += 2; p.textContent = yazi.slice(0, i); akis.scrollTop = akis.scrollHeight;
+    if (i >= yazi.length) clearInterval(t);
+  }, 20);
+}
+menu.onclick = () => yan.classList.toggle("acik");
+dosya.onchange = async () => {
+  if (!dosya.files[0]) return;
+  try {
+    const r = await createImageBitmap(dosya.files[0]);
+    const oran = Math.min(1, 1024 / Math.max(r.width, r.height));
+    const c = document.createElement("canvas");
+    c.width = r.width * oran; c.height = r.height * oran;
+    c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
+    foto = c.toDataURL("image/jpeg", .85).split(",")[1];
+    simge.textContent = "✅";
+  } catch { alert("Bu fotoğraf açılamadı. JPG ya da PNG dene."); }
+  dosya.value = "";
 };
 f.onsubmit = async e => {
   e.preventDefault();
-  const mesaj = m.value.trim(), dugme = f.querySelector("button");
-  if (!mesaj || dugme.disabled) return;
-  ekle(mesaj, "ben"); m.value = ""; dugme.disabled = true;
+  const mesaj = m.value.trim(), resim = foto;
+  if (mesgul || (!mesaj && !resim)) return;
+  mesgul = true; gonder.disabled = true;
+  const gecmis = aktif ? aktif.mesajlar.slice(-20) : [];
+  ekle(mesaj, "ben", resim);
+  m.value = ""; foto = null; simge.textContent = "📷";
   const p = ekle("");
   p.innerHTML = '<span class="nokta"></span>'.repeat(3);
   try {
-    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis})});
+    const r = await fetch("/sohbet", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis, foto:resim})});
     const v = await r.json();
     daktilo(p, v.cevap || v.hata);
-    if (v.cevap) gecmis.push({rol:"user", yazi:mesaj}, {rol:"model", yazi:v.cevap});
+    if (v.cevap) {
+      if (!aktif) { aktif = {ad:(mesaj || "Fotoğraf").slice(0, 30), mesajlar:[]}; sohbetler.unshift(aktif); }
+      aktif.mesajlar.push({rol:"user", yazi:(resim ? "📷 " : "") + mesaj}, {rol:"model", yazi:v.cevap});
+      kaydet(); liste();
+    }
   } catch { p.textContent = "Bağlantı kurulamadı, tekrar dene."; }
-  dugme.disabled = false;
+  mesgul = false; gonder.disabled = false;
 };
+liste();
 </script>
 </body>
 </html>

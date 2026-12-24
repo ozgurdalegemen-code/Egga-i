@@ -1,4 +1,5 @@
 import os
+import base64
 from flask import Flask, request, jsonify, send_file
 from google import genai
 from google.genai import types
@@ -6,7 +7,7 @@ from google.genai import types
 app = Flask(__name__)
 client = genai.Client(http_options=types.HttpOptions(timeout=90000))  # anahtarı GEMINI_API_KEY ortam değişkeninden okur
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-KIMLIK = "Senin adın egg.ai. Kullanıcının yapay zeka asistanısın. Samimi ol. Ayrıntılı ve uzun cevap ver, örneklerle açıkla. Düz yazı kullan, Markdown işareti kullanma."
+KIMLIK = "Senin adın egg.ai. Kullanıcının yapay zeka asistanısın. Samimi ol. Her zaman en fazla 2-3 cümleyle cevap ver. Düz yazı kullan, Markdown işareti kullanma."
 
 @app.get("/")
 def ana_sayfa():
@@ -16,11 +17,15 @@ def ana_sayfa():
 def sohbet():
     veri = request.get_json(silent=True) or {}
     mesaj = str(veri.get("mesaj", "")).strip()
-    if not mesaj:
+    foto = veri.get("foto")
+    if not mesaj and not foto:
         return jsonify(hata="Mesaj boş."), 400
     gecmis = veri.get("gecmis", [])[-20:]
     icerik = [{"role": g["rol"], "parts": [{"text": g["yazi"]}]} for g in gecmis]
-    icerik.append({"role": "user", "parts": [{"text": mesaj}]})
+    parcalar = [{"text": mesaj or "Bu fotoğrafta ne var?"}]
+    if foto:
+        parcalar.append(types.Part.from_bytes(data=base64.b64decode(foto), mime_type="image/jpeg"))
+    icerik.append({"role": "user", "parts": parcalar})
     print("Mesaj geldi, Gemini'ye soruluyor", flush=True)
     try:
         cevap = client.models.generate_content(

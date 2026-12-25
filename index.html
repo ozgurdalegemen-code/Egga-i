@@ -54,6 +54,13 @@ aside .satir button:last-child{width:auto;flex:none}
 #tahta .secilen{background:#f6f669}
 #tahta .hedef{box-shadow:inset 0 0 0 4px #f5a623}
 .beyaz{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}.siyah{color:#000}
+#ekle{position:relative}
+#secenek{position:absolute;bottom:110%;left:0;display:flex;flex-direction:column;gap:6px;width:max-content;padding:6px;border-radius:12px;border:1px solid #8888;background:Canvas;animation:gel .2s}
+#secenek[hidden],#kucuk[hidden]{display:none}
+#belgeAd{display:block;padding:8px 20px 8px 0}
+#bellek{position:fixed;inset:0;z-index:6;background:Canvas;padding:16px;display:flex;flex-direction:column;gap:10px}
+#bellek[hidden]{display:none}
+#notlar{flex:1;font:inherit;padding:10px}
 </style>
 </head>
 <body>
@@ -62,16 +69,20 @@ aside .satir button:last-child{width:auto;flex:none}
 <aside id="yan"></aside>
 <main>
 <div id="akis"></div>
-<div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
+<div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><span id="belgeAd"></span><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
 <form id="f">
-<label title="Fotoğraf ekle"><span id="simge">📷</span><input id="dosya" type="file" accept="image/*" hidden></label>
+<div id="ekle"><button id="arti" type="button" title="Ekle">+</button><div id="secenek" hidden><label>🖼️ Görsel ekle<input id="dosya" type="file" accept="image/*" hidden></label><label>📄 Dosya ekle<input id="belgeSec" type="file" accept=".pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden></label></div></div>
 <input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="dur" type="button" hidden>⏹ Durdur</button>
 </form>
 </main>
 </div>
+<div id="bellek" hidden><b>🧠 Bellek: egg.ai'nin hatırlamasını istediklerin</b><textarea id="notlar" maxlength="2000"></textarea><button id="bellekKaydet" type="button">Kaydet ve kapat</button></div>
 <div id="satranc" hidden><div id="durum"></div><div id="tahta"></div><div><button id="satrancYeni" type="button">Yeni oyun</button> <button id="satrancKapat" type="button">Kapat</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
+let ek = null, hafiza = "";
+try { hafiza = localStorage.getItem("bellek") || ""; } catch {}
+function hafizaYaz(y) { hafiza = y; try { localStorage.setItem("bellek", y); } catch {} }
 let sohbetler = [], aktif = null, foto = null, mesgul = false, son = null, iptal = null, bitir = null;
 try { sohbetler = JSON.parse(localStorage.getItem("sohbetler")) || []; } catch {}
 const kaydet = () => {
@@ -135,7 +146,7 @@ function araclar(yazi, yenile) {
 function liste() {
   yan.innerHTML = "";
   const tikla = is => () => { if (!mesgul) { is(); if (innerWidth <= 600) govde.classList.add("kapali"); } };
-  yan.append(buton("➕ Yeni sohbet", tikla(() => ac(null))));
+  yan.append(buton("➕ Yeni sohbet", tikla(() => ac(null))), buton("🧠 Bellek", () => { notlar.value = hafiza; bellek.hidden = false; }));
   sohbetler.forEach(s => {
     const satir = document.createElement("div"), ad = buton(s.ad, tikla(() => ac(s)));
     satir.className = "satir"; ad.className = s === aktif ? "secili" : "";
@@ -155,7 +166,7 @@ function ac(s) {
     if (x.rol !== "model") return;
     ciz(p, x.yazi);
     const soru = s.mesajlar[i - 1].yazi, sonMu = i === s.mesajlar.length - 1;
-    if (sonMu && !soru.startsWith("📷")) son = {mesaj:soru, resim:null, kayitli:true, cevapEl:p};
+    if (sonMu && !soru.startsWith("📷") && !soru.startsWith("📄")) son = {mesaj:soru, resim:null, kayitli:true, cevapEl:p};
     araclar(x.yazi, sonMu && son);
   });
   liste();
@@ -174,20 +185,20 @@ function daktilo(p, yazi) {
 async function sor() {
   mesgulYap(true);
   document.querySelectorAll(".yenile").forEach(b => b.remove());
-  const {mesaj, resim} = son;
+  const {mesaj, resim, belge} = son;
   const gecmis = aktif ? aktif.mesajlar.slice(-20).map(({rol, yazi}) => ({rol, yazi})) : [];
   const p = son.cevapEl = ekle("");
   p.innerHTML = '<span class="nokta"></span>'.repeat(3);
   iptal = new AbortController();
   try {
-    const r = await fetch("/sohbet", {method:"POST", signal:iptal.signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis, foto:resim})});
+    const r = await fetch("/sohbet", {method:"POST", signal:iptal.signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify({mesaj, gecmis, foto:resim, belge, bellek:hafiza})});
     const v = await r.json();
     if (!v.cevap) { p.textContent = v.hata; araclar(v.hata, true); }
     else {
       const yazi = ciz(p, v.cevap) ? v.cevap : await daktilo(p, v.cevap);
-      if (!aktif) { aktif = {ad:(mesaj || "Fotoğraf").slice(0, 30), mesajlar:[]}; sohbetler.unshift(aktif); }
+      if (!aktif) { aktif = {ad:(mesaj || belge?.ad || "Fotoğraf").slice(0, 30), mesajlar:[]}; sohbetler.unshift(aktif); }
       const kucuk_resim = resim ? await kucult(resim) : undefined;
-      aktif.mesajlar.push({rol:"user", yazi:(resim ? "📷 " : "") + mesaj, resim:kucuk_resim}, {rol:"model", yazi});
+      aktif.mesajlar.push({rol:"user", yazi:(resim ? "📷 " : "") + (belge ? "📄 " + belge.ad + " " : "") + mesaj, resim:kucuk_resim}, {rol:"model", yazi});
       son.kayitli = true; kaydet(); liste(); araclar(yazi, true);
     }
   } catch (e) {
@@ -215,11 +226,24 @@ dosya.onchange = async () => {
     c.width = r.width * oran; c.height = r.height * oran;
     c.getContext("2d").drawImage(r, 0, 0, c.width, c.height);
     foto = c.toDataURL("image/jpeg", .85).split(",")[1];
-    kucuk.src = "data:image/jpeg;base64," + foto; onizleme.hidden = false;
+    kucuk.src = "data:image/jpeg;base64," + foto; kucuk.hidden = false; onizleme.hidden = false; secenek.hidden = true;
   } catch { alert("Bu fotoğraf açılamadı. JPG ya da PNG dene."); }
   dosya.value = "";
 };
-sil.onclick = () => { foto = null; onizleme.hidden = true; };
+function ekTemizle() { foto = null; ek = null; belgeAd.textContent = ""; kucuk.hidden = true; onizleme.hidden = true; secenek.hidden = true; }
+sil.onclick = ekTemizle;
+arti.onclick = () => secenek.hidden = !secenek.hidden;
+belgeSec.onchange = () => {
+  const d = belgeSec.files[0];
+  if (!d) return;
+  secenek.hidden = true;
+  if (d.size > 5e6) { alert("Dosya en fazla 5 MB olabilir."); belgeSec.value = ""; return; }
+  const o = new FileReader();
+  o.onload = () => { ek = {ad:d.name, veri:o.result.split(",")[1] || ""}; belgeAd.textContent = "📄 " + d.name; onizleme.hidden = false; };
+  o.readAsDataURL(d);
+  belgeSec.value = "";
+};
+bellekKaydet.onclick = () => { hafizaYaz(notlar.value); bellek.hidden = true; };
 function temaSec(acik) {
   document.documentElement.classList.toggle("acik", acik);
   tema.textContent = acik ? "🌙 Siyah" : "☀️ Beyaz";
@@ -236,11 +260,13 @@ if (innerWidth <= 600) govde.classList.add("kapali");
 f.onsubmit = e => {
   e.preventDefault();
   const mesaj = m.value.trim();
-  if (mesgul || (!mesaj && !foto)) return;
+  if (mesgul || (!mesaj && !foto && !ek)) return;
+  const not = mesaj.match(/^(?:bunu )?(?:hatırla|unutma)[:,]?\s+(.+)/i);
+  if (not) hafizaYaz((hafiza + "\n" + not[1]).trim().slice(-2000));
   if (!foto && /satranç/i.test(mesaj) && /oyna|aç/i.test(mesaj)) { m.value = ""; return satrancAc(); }
-  son = {mesaj, resim:foto, kayitli:false};
-  ekle(mesaj, "ben", foto);
-  m.value = ""; foto = null; onizleme.hidden = true;
+  son = {mesaj, resim:foto, belge:ek, kayitli:false};
+  ekle((ek ? "📄 " + ek.ad + " " : "") + mesaj, "ben", foto);
+  m.value = ""; ekTemizle();
   sor();
 };
 liste();

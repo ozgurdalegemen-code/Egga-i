@@ -297,20 +297,17 @@ function acmaIstegi(mesaj) {
   const SITELER = {discord:"https://discord.com/channels/@me", youtube:"https://www.youtube.com", spotify:"https://open.spotify.com",
     github:"https://github.com", twitch:"https://www.twitch.tv", instagram:"https://www.instagram.com", google:"https://www.google.com"};
   let ad, adres;
-  const arama = k.match(/^(?:bana )?(google|youtube)(?:da|dan|de|den)? (.+?) (?:ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/)
-    || k.match(/^(.+?) (google|youtube)(?:da|dan|de|den)? (?:ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/);
-  if (arama) {
-    const ters = !/^(google|youtube)$/.test(arama[1]);
-    const nerede = ters ? arama[2] : arama[1];
-    const ne = ters ? arama[1] : arama[2];
-    ad = ne + " araması";
-    adres = (nerede === "google" ? "https://www.google.com/search?q=" : "https://www.youtube.com/results?search_query=") + encodeURIComponent(ne);
-  } else {
-    const istek = /(^| )(aç|açsana|açıver|açar ?mısın|açabilir ?misin|gir)( |$)/.test(k) && !/nasıl|neden|niye/.test(k) && k.length < 60;
-    const site = Object.keys(SITELER).filter(s => k.includes(s)).sort((x, y) => (x === "google") - (y === "google"))[0];
-    if (istek && site) { ad = site; adres = SITELER[site]; }
-    else if (istek && /sekme/.test(k)) { ad = "yeni sekme"; adres = "https://www.google.com"; }
-    else return false;
+  const fiil = / (aç|açsana|açıver|açar ?mısın|açabilir ?misin|gir|ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/;
+  if (!fiil.test(k) || k.length > 80 || /nasıl|neden|niye|satranç|sohbet|dosya/.test(k)) return false;
+  let kalan = k.replace(fiil, "").replace(/^bana /, "").trim();
+  const yer = (kalan.match(/(?:^| )(google|youtube)(?:da|dan|de|den)?(?: |$)/) || [])[1];
+  kalan = kalan.replace(/(^| )(google|youtube)(da|dan|de|den)(?= |$)/, "").trim();
+  const site = kalan.match(/^(discord|youtube|spotify|github|twitch|instagram|google)(?:u|ü|ı|i|yi|yu|a|e|ya)?(?: (?:yeni )?sekme)?$/);
+  if (site) { ad = site[1]; adres = SITELER[ad]; }
+  else if (/^(yeni )?(bir )?sekme$/.test(kalan) || !kalan) { ad = yer || "yeni sekme"; adres = SITELER[yer || "google"]; }
+  else {
+    ad = kalan + " araması";
+    adres = (yer === "youtube" ? "https://www.youtube.com/results?search_query=" : "https://www.google.com/search?q=") + encodeURIComponent(kalan);
   }
   ekle(mesaj, "ben");
   const p = ekle("Açabilir miyim: " + ad + "? "), sil_ = () => { evet.remove(); hayir.remove(); };

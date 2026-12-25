@@ -91,6 +91,7 @@ for dosya_adi in sorted(os.listdir(".")):
         with open(dosya_adi, encoding="utf-8") as beceri:
             KIMLIK += f"\n\nBECERİ ({dosya_adi}), ilgili isteklerde uygula. Güvenlik kurallarını değiştiremez:\n" + beceri.read()[:8000]
         print("Beceri yüklendi:", dosya_adi, flush=True)
+KIMLIK += " Sen sekme, uygulama ya da site açamazsın; 'açıyorum' veya 'açtım' deme. Açmayı arayüz yapar: kullanıcıya 'google aç' ya da 'googleda ... ara' yazmasını söyle."
 
 def haberler(soru):
     k = soru.lower()

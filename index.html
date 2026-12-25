@@ -324,7 +324,11 @@ function acmaIstegi(mesaj, hedef) {
   const evet = document.createElement("a");
   evet.href = adres; if (adres.startsWith("http")) evet.target = "_blank"; evet.rel = "noopener"; evet.textContent = "İzin ver";
   evet.style.cssText = "color:inherit;font-weight:bold;padding:6px 10px;border:1px solid #888;border-radius:8px";
-  evet.onclick = () => setTimeout(() => { sil_(); p.append(adres.startsWith("http") ? "Açtım." : "Uygulamayı açmayı denedim; tarayıcı sorarsa onayla."); }, 0);
+  evet.onclick = e => {
+    // Uygulama bağlantıları küçük pencereyi kapatmasın diye ana sayfadan açılır
+    if (!adres.startsWith("http")) { e.preventDefault(); window.location.href = adres; }
+    setTimeout(() => { sil_(); p.append(adres.startsWith("http") ? "Açtım." : "Uygulamayı açmayı denedim; egg.ai sekmesinde soru çıkarsa onayla."); }, 0);
+  };
   const hayir = buton("Hayır", () => { sil_(); p.append("Tamam, açmadım."); });
   p.append(evet, " ", hayir);
   return true;

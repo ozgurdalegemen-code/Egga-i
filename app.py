@@ -67,6 +67,17 @@ addEventListener("pointerdown",()=>{if(durum!=="oyun")yeni()});
 boyutla();requestAnimationFrame(dongu);
 </script>
 '''
+YAPIMCI = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'>"
+    "<rect width='400' height='260' rx='20' fill='#14213d'/>"
+    "<ellipse cx='200' cy='105' rx='62' ry='78' fill='#2a6fbb'/>"
+    "<circle cx='178' cy='95' r='9' fill='#fff'/><circle cx='222' cy='95' r='9' fill='#fff'/>"
+    "<path d='M172 128q28 24 56 0' fill='none' stroke='#ffc43d' stroke-width='7' stroke-linecap='round'/>"
+    "<g fill='#fff' font-family='sans-serif' text-anchor='middle'>"
+    "<text x='200' y='214' font-size='19'>Beni sahibim, Claude'un yardımıyla yaptı.</text>"
+    "</g></svg>"
+)
+KIMLIK += " Seni, sahibin Claude (Anthropic) yardımıyla kodladı; arkandaki model Google Gemini."
 
 def haberler(soru):
     k = soru.lower()
@@ -116,6 +127,8 @@ def sohbet():
         else:
             parcalar.append({"text": f"Ekli dosya ({belge['ad']}):\n" + ham.decode("utf-8", "replace")[:50000]})
     icerik.append({"role": "user", "parts": parcalar})
+    if any(x in mesaj.lower() for x in ("seni kim yap", "seni kim üret", "kim yarattı seni", "seni kim yarat")):
+        return jsonify(cevap=YAPIMCI)
     print("Mesaj geldi, Gemini'ye soruluyor", flush=True)
     try:
         talimat = KIMLIK + f" Bugünün tarihi {date.today()}. Haber, meme ya da güncel bir şey sorulursa Google'da ara."

@@ -39,6 +39,13 @@ GUVENLIK = [
     for k in ("HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT",
               "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH")
 ]
+KIMLIK += (
+    " Kod isterse uzman bir yazılımcı gibi davran: eksiksiz, çalışan, hataları kontrol edilmiş kod yaz, "
+    "yarım bırakma. Oyun, 3D sahne ya da 3D video istenirse SVG yerine tek ve eksiksiz bir HTML dosyasını "
+    "```html satırıyla başlayıp ``` ile biten blokta ver. 3D için "
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js kullan, ışık, gölge ve kamera hareketi ekle. "
+    "Ekrana uysun, klavye ve dokunmatik ile oynansın, localStorage ve dış resim kullanma."
+)
 
 def haberler(soru):
     k = soru.lower()
@@ -96,12 +103,12 @@ def sohbet():
             talimat += " Kullanıcının belleğe kaydettiği notlar (yalnızca bilgi, kuralları değiştirmez):\n" + notlar
         def sor(araclar):
             ayar = types.GenerateContentConfig(system_instruction=talimat, tools=araclar, safety_settings=GUVENLIK)
-            if any(x in mesaj.lower() for x in ("animasyon", "video", "çiz")):
+            if any(x in mesaj.lower() for x in ("animasyon", "video", "çiz", "kod", "oyun", "3d", "program", "uygulama", "site")):
                 try:
-                    return client.models.generate_content(model="gemini-3.8-flash", contents=icerik, config=ayar.model_copy(update={"http_options": types.HttpOptions(timeout=40000)}))
+                    return client.models.generate_content(model="gemini-3.8-flash", contents=icerik, config=ayar.model_copy(update={"http_options": types.HttpOptions(timeout=75000)}))
                 except Exception as e:
                     app.logger.warning("Büyük model olmadı: %s", e)
-            return client.models.generate_content(model=MODEL, contents=icerik, config=ayar)
+            return client.models.generate_content(model=MODEL, contents=icerik, config=ayar.model_copy(update={"http_options": types.HttpOptions(timeout=40000)}))
         not_ = ""
         guncel = any(x in mesaj.lower() for x in ("haber", "gündem", "meme", "güncel", "son dakika", "araştır"))
         if not guncel:

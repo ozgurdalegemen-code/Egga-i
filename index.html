@@ -111,6 +111,16 @@ function ekle(yazi, sinif, resim) {
   return p;
 }
 function ciz(p, yazi) {
+  const k = !yazi.includes("```dosya:") && yazi.match(/```html\n([\s\S]*?)\n```/);
+  if (k) {
+    const c = document.createElement("iframe"), l = document.createElement("a");
+    c.sandbox = "allow-scripts"; c.srcdoc = k[1];
+    c.style.cssText = "display:block;width:min(640px,75vw);max-width:100%;height:420px;border:0;border-radius:8px;background:#fff";
+    l.href = URL.createObjectURL(new Blob([k[1]], {type:"text/html;charset=utf-8"}));
+    l.download = "egg-ai.html"; l.textContent = "İndir"; l.style.color = "inherit";
+    p.textContent = yazi.replace(k[0], "").trim() + "\n"; p.style.width = "85%"; p.append(c, l); asagi();
+    return true;
+  }
   const d = yazi.match(/```dosya:([^\n]+)\n([\s\S]*?)\n```/);
   if (d) {
     const ad = d[1].trim(), l = document.createElement("a");

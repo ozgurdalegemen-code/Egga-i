@@ -471,16 +471,20 @@ function ekranBitir() {
   if (yuzen) yuzen.close();
   kutu.hidden = true; cevapKutu.textContent = "";
 }
+const ustDugme = yuzdur;
 ekranAc.onclick = async () => {
   if (akim) return;
   if (!navigator.mediaDevices?.getDisplayMedia) return alert("Bu cihazda ekran paylaşımı yok. Bilgisayarda Chrome ile dene.");
+  // İkisi de aynı tıklamayla başlamalı: önce ekran seçimi, hemen ardından üstte duran pencere
+  const istek = navigator.mediaDevices.getDisplayMedia({video:true});
+  kutu.hidden = false;
+  ustDugme.hidden = !window.documentPictureInPicture;
+  const pencere = window.documentPictureInPicture ? ustDugme.onclick() : null;
   try {
-    akim = await navigator.mediaDevices.getDisplayMedia({video:true});
+    akim = await istek;
     ekran.srcObject = akim; await ekran.play();
     akim.getVideoTracks()[0].onended = ekranBitir;
-    kutu.hidden = false;
-    yuzdur.hidden = !window.documentPictureInPicture;
-  } catch { ekranBitir(); }
+  } catch { await pencere; ekranBitir(); }
 };
 yuzdur.onclick = async () => {
   try {

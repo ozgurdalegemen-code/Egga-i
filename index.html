@@ -302,9 +302,10 @@ function acmaIstegi(mesaj) {
     ad = arama[2] + " araması";
     adres = (arama[1] === "googleda" ? "https://www.google.com/search?q=" : "https://www.youtube.com/results?search_query=") + encodeURIComponent(arama[2]);
   } else {
-    const m2 = k.match(/^(discord|youtube|spotify|github|twitch|instagram|google)(?:u|ü|ı|i|yi|yu)?(?:da)?(?: yeni)?(?: sekme)? aç(?:ar mısın)?$/);
-    if (m2) { ad = m2[1]; adres = SITELER[m2[1]]; }
-    else if (/^(yeni )?sekme aç$/.test(k)) { ad = "yeni sekme"; adres = "https://www.google.com"; }
+    const istek = /(^| )(aç|açsana|açıver|açar ?mısın|açabilir ?misin|gir)( |$)/.test(k) && !/nasıl|neden|niye/.test(k) && k.length < 60;
+    const site = Object.keys(SITELER).filter(s => k.includes(s)).sort((x, y) => (x === "google") - (y === "google"))[0];
+    if (istek && site) { ad = site; adres = SITELER[site]; }
+    else if (istek && /sekme/.test(k)) { ad = "yeni sekme"; adres = "https://www.google.com"; }
     else return false;
   }
   ekle(mesaj, "ben");

@@ -79,8 +79,12 @@ def sohbet():
         parcalar.append(types.Part.from_bytes(data=base64.b64decode(foto), mime_type="image/jpeg"))
     if belge:
         ham = base64.b64decode(belge["veri"])
+        tur = belge.get("tur", "")
+        tur = {"audio/x-m4a": "audio/mp4", "audio/x-wav": "audio/wav", "video/quicktime": "video/mov"}.get(tur, tur)
         if belge["ad"].lower().endswith(".pdf"):
-            parcalar.append(types.Part.from_bytes(data=ham, mime_type="application/pdf"))
+            tur = "application/pdf"
+        if tur == "application/pdf" or tur.startswith(("audio/", "video/")):
+            parcalar.append(types.Part.from_bytes(data=ham, mime_type=tur))
         else:
             parcalar.append({"text": f"Ekli dosya ({belge['ad']}):\n" + ham.decode("utf-8", "replace")[:50000]})
     icerik.append({"role": "user", "parts": parcalar})

@@ -71,7 +71,7 @@ aside .satir button:last-child{width:auto;flex:none}
 <div id="akis"></div>
 <div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><span id="belgeAd"></span><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
 <form id="f">
-<div id="ekle"><button id="arti" type="button" title="Ekle">+</button><div id="secenek" hidden><label>🖼️ Görsel ekle<input id="dosya" type="file" accept="image/*" hidden></label><label>📄 Dosya ekle<input id="belgeSec" type="file" accept=".pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden></label></div></div>
+<div id="ekle"><button id="arti" type="button" title="Ekle">+</button><div id="secenek" hidden><label>🖼️ Görsel / video ekle<input id="dosya" type="file" accept="image/*,video/*" hidden></label><label>📄 Dosya ekle<input id="belgeSec" type="file" accept="audio/*,.pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden></label></div></div>
 <input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="dur" type="button" hidden>⏹ Durdur</button>
 </form>
 </main>
@@ -218,7 +218,11 @@ function yeniden() {
 dur.onclick = () => bitir ? bitir() : iptal?.abort();
 
 dosya.onchange = async () => {
-  if (!dosya.files[0]) return;
+  const d = dosya.files[0];
+  if (!d) return;
+  if (d.type.startsWith("video/")) { dosyaEkle(d); dosya.value = ""; return; }
+  if (d.size > 10 * 1024 * 1024) { alert("Görsel en fazla 10 MB olabilir."); dosya.value = ""; return; }
+  ek = null; belgeAd.textContent = "";
   try {
     const r = await createImageBitmap(dosya.files[0]);
     const oran = Math.min(1, 1024 / Math.max(r.width, r.height));
@@ -233,16 +237,19 @@ dosya.onchange = async () => {
 function ekTemizle() { foto = null; ek = null; belgeAd.textContent = ""; kucuk.hidden = true; onizleme.hidden = true; secenek.hidden = true; }
 sil.onclick = ekTemizle;
 arti.onclick = () => secenek.hidden = !secenek.hidden;
-belgeSec.onchange = () => {
-  const d = belgeSec.files[0];
-  if (!d) return;
+function dosyaEkle(d) {
   secenek.hidden = true;
-  if (d.size > 5e6) { alert("Dosya en fazla 5 MB olabilir."); belgeSec.value = ""; return; }
+  if (d.size > 10 * 1024 * 1024) return alert("Dosya en fazla 10 MB olabilir.");
   const o = new FileReader();
-  o.onload = () => { ek = {ad:d.name, veri:o.result.split(",")[1] || ""}; belgeAd.textContent = "📄 " + d.name; onizleme.hidden = false; };
+  o.onload = () => {
+    ekTemizle();
+    ek = {ad:d.name, tur:d.type, veri:o.result.split(",")[1] || ""};
+    belgeAd.textContent = (d.type.startsWith("video/") ? "🎬 " : d.type.startsWith("audio/") ? "🎵 " : "📄 ") + d.name;
+    onizleme.hidden = false;
+  };
   o.readAsDataURL(d);
-  belgeSec.value = "";
-};
+}
+belgeSec.onchange = () => { if (belgeSec.files[0]) dosyaEkle(belgeSec.files[0]); belgeSec.value = ""; };
 bellekKaydet.onclick = () => { hafizaYaz(notlar.value); bellek.hidden = true; };
 function temaSec(acik) {
   document.documentElement.classList.toggle("acik", acik);

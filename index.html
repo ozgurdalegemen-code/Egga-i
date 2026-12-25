@@ -302,8 +302,11 @@ function acmaIstegi(mesaj, hedef) {
   let kalan = k.replace(fiil, "").replace(/^bana /, "").trim();
   const yer = (kalan.match(/(?:^| )(google|youtube)(?:da|dan|de|den)?(?: |$)/) || [])[1];
   kalan = kalan.replace(/(^| )(google|youtube)(da|dan|de|den)(?= |$)/, "").trim();
+  const UYGULAMALAR = {discord:"discord://", spotify:"spotify:", steam:"steam://open/main"};
+  const uyg = kalan.match(/^(discord|spotify|steam)(?:u|ü|ı|i)?(?: (?:uygulamasını|uygulamasi|uygulaması|uygulama|programını|programı))?$/);
   const site = kalan.match(/^(discord|youtube|spotify|github|twitch|instagram|google)(?:u|ü|ı|i|yi|yu|a|e|ya)?(?: (?:yeni )?sekme)?$/);
-  if (site) { ad = site[1]; adres = SITELER[ad]; }
+  if (uyg && !yer) { ad = uyg[1] + " uygulaması"; adres = UYGULAMALAR[uyg[1]]; }
+  else if (site) { ad = site[1]; adres = SITELER[ad]; }
   else if (/^(yeni )?(bir )?sekme$/.test(kalan) || !kalan) { ad = yer || "yeni sekme"; adres = SITELER[yer || "google"]; }
   else {
     ad = kalan + " araması";
@@ -315,9 +318,9 @@ function acmaIstegi(mesaj, hedef) {
   const sil_ = () => { evet.remove(); hayir.remove(); };
   // Bağlantı kullanılıyor: küçük pencereden de yeni sekme açabilir
   const evet = document.createElement("a");
-  evet.href = adres; evet.target = "_blank"; evet.rel = "noopener"; evet.textContent = "İzin ver";
+  evet.href = adres; if (adres.startsWith("http")) evet.target = "_blank"; evet.rel = "noopener"; evet.textContent = "İzin ver";
   evet.style.cssText = "color:inherit;font-weight:bold;padding:6px 10px;border:1px solid #888;border-radius:8px";
-  evet.onclick = () => setTimeout(() => { sil_(); p.append("Açtım."); }, 0);
+  evet.onclick = () => setTimeout(() => { sil_(); p.append(adres.startsWith("http") ? "Açtım." : "Uygulamayı açmayı denedim; tarayıcı sorarsa onayla."); }, 0);
   const hayir = buton("Hayır", () => { sil_(); p.append("Tamam, açmadım."); });
   p.append(evet, " ", hayir);
   return true;

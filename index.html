@@ -292,7 +292,7 @@ function xpEkle(n) {
   if (sonra > once) { ekle("Seviye atladın! Artık " + sonra + ". seviyesin."); }
 }
 xpGoster();
-function acmaIstegi(mesaj) {
+function acmaIstegi(mesaj, hedef) {
   const k = mesaj.toLocaleLowerCase("tr").replace(/[’']/g, "").trim().replace(/[.!?]+$/, "");
   const SITELER = {discord:"https://discord.com/channels/@me", youtube:"https://www.youtube.com", spotify:"https://open.spotify.com",
     github:"https://github.com", twitch:"https://www.twitch.tv", instagram:"https://www.instagram.com", google:"https://www.google.com"};
@@ -309,9 +309,15 @@ function acmaIstegi(mesaj) {
     ad = kalan + " araması";
     adres = (yer === "youtube" ? "https://www.youtube.com/results?search_query=" : "https://www.google.com/search?q=") + encodeURIComponent(kalan);
   }
-  ekle(mesaj, "ben");
-  const p = ekle("Açabilir miyim: " + ad + "? "), sil_ = () => { evet.remove(); hayir.remove(); };
-  const evet = buton("İzin ver", () => { sil_(); window.open(adres, "_blank", "noopener"); p.append("Açtım."); });
+  if (!hedef) ekle(mesaj, "ben");
+  const p = hedef || ekle("");
+  p.textContent = "Açabilir miyim: " + ad + "? ";
+  const sil_ = () => { evet.remove(); hayir.remove(); };
+  // Bağlantı kullanılıyor: küçük pencereden de yeni sekme açabilir
+  const evet = document.createElement("a");
+  evet.href = adres; evet.target = "_blank"; evet.rel = "noopener"; evet.textContent = "İzin ver";
+  evet.style.cssText = "color:inherit;font-weight:bold;padding:6px 10px;border:1px solid #888;border-radius:8px";
+  evet.onclick = () => setTimeout(() => { sil_(); p.append("Açtım."); }, 0);
   const hayir = buton("Hayır", () => { sil_(); p.append("Tamam, açmadım."); });
   p.append(evet, " ", hayir);
   return true;
@@ -529,6 +535,7 @@ form.onsubmit = async e => {
   e.preventDefault();
   const mesaj = soru.value.trim(), gonderDugme = form.querySelector("button");
   if (!mesaj || !akim || gonderDugme.disabled) return;
+  if (acmaIstegi(mesaj, cevapKutu)) { soru.value = ""; return; }
   if (!ekran.videoWidth) return cevapKutu.textContent = "Ekran henüz hazır değil, tekrar dene.";
   const c = document.createElement("canvas"), oran = Math.min(1, 1600 / Math.max(ekran.videoWidth, ekran.videoHeight));
   c.width = ekran.videoWidth * oran; c.height = ekran.videoHeight * oran;

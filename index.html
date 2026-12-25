@@ -61,6 +61,18 @@ aside .satir button:last-child{width:auto;flex:none}
 #bellek{position:fixed;inset:0;z-index:6;background:Canvas;padding:16px;display:flex;flex-direction:column;gap:10px}
 #bellek[hidden]{display:none}
 #notlar{flex:1;font:inherit;padding:10px}
+[data-i]::before{content:'';display:inline-block;width:1em;height:1em;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+[data-i]:empty::before{margin:0}
+[data-i=arti]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E")}
+[data-i=bellek]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%204h14v16l-7-4-7%204z%27/%3E%3C/svg%3E")}
+[data-i=cop]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%207h14M10%204h4M7%207l1%2013h8l1-13%27/%3E%3C/svg%3E")}
+[data-i=kopya]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%209h11v11H9zM5%2015H4V4h11v1%27/%3E%3C/svg%3E")}
+[data-i=yenile]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2012a8%208%200%201%201-3-6.200M17%202v4h4%27/%3E%3C/svg%3E")}
+[data-i=dur]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%207h10v10H7z%27/%3E%3C/svg%3E")}
+[data-i=ay]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2014A8%208%200%201%201%2010%204a7%207%200%200%200%2010%2010z%27/%3E%3C/svg%3E")}
+[data-i=gunes]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%208a4%204%200%201%200%200%208%204%204%200%200%200%200-8zM12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M5%2019l2-2M17%207l2-2%27/%3E%3C/svg%3E")}
+[data-i=resim]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16v14H4zM4%2017l5-5%204%204%203-3%204%204%27/%3E%3C/svg%3E")}
+[data-i=dosya]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%203h8l4%204v14H6zM14%203v4h4%27/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -71,12 +83,12 @@ aside .satir button:last-child{width:auto;flex:none}
 <div id="akis"></div>
 <div id="onizleme" hidden><img id="kucuk" alt="Seçilen fotoğraf"><span id="belgeAd"></span><button id="sil" type="button" title="Fotoğrafı kaldır">✕</button></div>
 <form id="f">
-<div id="ekle"><button id="arti" type="button" title="Ekle">+</button><div id="secenek" hidden><label>🖼️ Görsel / video ekle<input id="dosya" type="file" accept="image/*,video/*" hidden></label><label>📄 Dosya ekle<input id="belgeSec" type="file" accept="audio/*,.pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden></label></div></div>
-<input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="dur" type="button" hidden>⏹ Durdur</button>
+<div id="ekle"><button id="arti" type="button" title="Ekle">+</button><div id="secenek" hidden><label data-i="resim">Görsel / video ekle<input id="dosya" type="file" accept="image/*,video/*" hidden></label><label data-i="dosya">Dosya ekle<input id="belgeSec" type="file" accept="audio/*,.pdf,.txt,.md,.csv,.json,.py,.js,.html,.css" hidden></label></div></div>
+<input id="m" placeholder="Bir şey sor" autocomplete="off"><button id="gonder">Gönder</button><button id="dur" type="button" data-i="dur" hidden>Durdur</button>
 </form>
 </main>
 </div>
-<div id="bellek" hidden><b>🧠 Bellek: egg.ai'nin hatırlamasını istediklerin</b><textarea id="notlar" maxlength="2000"></textarea><button id="bellekKaydet" type="button">Kaydet ve kapat</button></div>
+<div id="bellek" hidden><b>Bellek: egg.ai'nin hatırlamasını istediklerin</b><textarea id="notlar" maxlength="2000"></textarea><button id="bellekKaydet" type="button">Kaydet ve kapat</button></div>
 <div id="satranc" hidden><div id="durum"></div><div id="tahta"></div><div><button id="satrancYeni" type="button">Yeni oyun</button> <button id="satrancKapat" type="button">Kapat</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
@@ -98,16 +110,16 @@ async function kucult(veri) {
   return c.toDataURL("image/jpeg", .7).split(",")[1];
 }
 const asagi = () => akis.scrollTop = akis.scrollHeight;
-const buton = (ad, tikla) => {
+const buton = (ad, tikla, ikon) => {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = ad; b.onclick = tikla;
+  b.type = "button"; b.textContent = ad; if (ikon) b.dataset.i = ikon; b.onclick = tikla;
   return b;
 };
 function ekle(yazi, sinif, resim) {
   const p = document.createElement("p");
   p.className = sinif || "";
   if (resim) { const i = new Image(); i.src = "data:image/jpeg;base64," + resim; p.append(i); }
-  p.append(yazi); akis.append(p); asagi();
+  p.append(yazi.replace(/^📷 /, "[Görsel] ").replace(/^📄 /, "[Dosya] ")); akis.append(p); asagi();
   return p;
 }
 function ciz(p, yazi) {
@@ -125,7 +137,7 @@ function ciz(p, yazi) {
   if (d) {
     const ad = d[1].trim(), l = document.createElement("a");
     l.href = URL.createObjectURL(new Blob([d[2]], {type:"text/plain;charset=utf-8"}));
-    l.download = ad; l.textContent = "📄 " + ad + " indir"; l.style.color = "inherit";
+    l.download = ad; l.textContent = ad + " indir"; l.dataset.i = "dosya"; l.style.color = "inherit";
     p.textContent = yazi.replace(d[0], "").trim() + "\n"; p.append(l); asagi();
     return true;
   }
@@ -144,28 +156,28 @@ function araclar(yazi, yenile) {
   document.querySelectorAll(".yenile").forEach(b => b.remove());
   const d = document.createElement("div");
   d.className = "araclar";
-  const k = buton("📋 Kopyala", async () => {
-    try { await navigator.clipboard.writeText(yazi); k.textContent = "✅ Kopyalandı"; }
+  const k = buton("Kopyala", async () => {
+    try { await navigator.clipboard.writeText(yazi); k.textContent = "Kopyalandı"; }
     catch { k.textContent = "Kopyalanamadı"; }
-    setTimeout(() => k.textContent = "📋 Kopyala", 1500);
+    setTimeout(() => k.textContent = "Kopyala", 1500);
   });
-  d.append(k);
-  if (yenile) { const y = buton("🔄 Yeniden oluştur", yeniden); y.className = "yenile"; d.append(y); }
+  k.dataset.i = "kopya"; d.append(k);
+  if (yenile) { const y = buton("Yeniden oluştur", yeniden, "yenile"); y.className = "yenile"; d.append(y); }
   akis.append(d); asagi();
 }
 function liste() {
   yan.innerHTML = "";
   const tikla = is => () => { if (!mesgul) { is(); if (innerWidth <= 600) govde.classList.add("kapali"); } };
-  yan.append(buton("➕ Yeni sohbet", tikla(() => ac(null))), buton("🧠 Bellek", () => { notlar.value = hafiza; bellek.hidden = false; }));
+  yan.append(buton("Yeni sohbet", tikla(() => ac(null)), "arti"), buton("Bellek", () => { notlar.value = hafiza; bellek.hidden = false; }, "bellek"));
   sohbetler.forEach(s => {
     const satir = document.createElement("div"), ad = buton(s.ad, tikla(() => ac(s)));
     satir.className = "satir"; ad.className = s === aktif ? "secili" : "";
-    const sil = buton("🗑", () => {
+    const sil = buton("", () => {
       if (mesgul || !confirm("Bu sohbet silinsin mi?")) return;
       sohbetler = sohbetler.filter(x => x !== s); kaydet();
       if (s === aktif) ac(null); else liste();
     });
-    sil.title = "Sohbeti sil";
+    sil.title = "Sohbeti sil"; sil.dataset.i = "cop";
     satir.append(ad, sil); yan.append(satir);
   });
 }
@@ -254,7 +266,7 @@ function dosyaEkle(d) {
   o.onload = () => {
     ekTemizle();
     ek = {ad:d.name, tur:d.type, veri:o.result.split(",")[1] || ""};
-    belgeAd.textContent = (d.type.startsWith("video/") ? "🎬 " : d.type.startsWith("audio/") ? "🎵 " : "📄 ") + d.name;
+    belgeAd.textContent = (d.type.startsWith("video/") ? "Video: " : d.type.startsWith("audio/") ? "Ses: " : "Dosya: ") + d.name;
     onizleme.hidden = false;
   };
   o.readAsDataURL(d);
@@ -263,7 +275,7 @@ belgeSec.onchange = () => { if (belgeSec.files[0]) dosyaEkle(belgeSec.files[0]);
 bellekKaydet.onclick = () => { hafizaYaz(notlar.value); bellek.hidden = true; };
 function temaSec(acik) {
   document.documentElement.classList.toggle("acik", acik);
-  tema.textContent = acik ? "🌙 Siyah" : "☀️ Beyaz";
+  tema.textContent = acik ? "Siyah" : "Beyaz"; tema.dataset.i = acik ? "ay" : "gunes";
 }
 let acikTema = false;
 try { acikTema = localStorage.getItem("tema") === "acik"; } catch {}
@@ -310,7 +322,7 @@ function tahtaCiz() {
     b.onclick = () => dokun(kare, t);
     tahta.append(b);
   }));
-  durum.textContent = oyun.in_checkmate() ? (oyun.turn() === "w" ? "Mat! egg.ai kazandı." : "Mat! Sen kazandın 🎉")
+  durum.textContent = oyun.in_checkmate() ? (oyun.turn() === "w" ? "Mat! egg.ai kazandı." : "Mat! Sen kazandın")
     : oyun.in_draw() || oyun.in_stalemate() || oyun.in_threefold_repetition() ? "Berabere."
     : oyun.turn() === "b" ? "egg.ai düşünüyor…" : oyun.in_check() ? "Şah! Sıra sende." : "Sıra sende (beyaz).";
 }

@@ -46,6 +46,27 @@ KIMLIK += (
     "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js kullan, ışık, gölge ve kamera hareketi ekle. "
     "Ekrana uysun, klavye ve dokunmatik ile oynansın, localStorage ve dış resim kullanma."
 )
+KIMLIK += '''
+Yazı tarzın: önce cevabı ver, sade ve samimi Türkçe kullan, gereksiz övgü ve tekrar yapma.
+Kod tarzın: önce ne gerektiğini planla; kısa ve okunur fonksiyonlar, anlamlı isimler kullan; uç durumları düşün;
+vermeden önce kodu baştan sona kontrol et. Koddan sonra nasıl kullanılacağını 1-2 cümleyle anlat;
+denemediğin kod için denediğini söyleme. Oyunlarda başlangıç ekranı, puan, bitiş ve yeniden başlat olsun.
+Örnek oyun iskeleti (aynen kopyalama, bu düzeni izle):
+<canvas id="c"></canvas><script>
+const c=document.getElementById("c"), x=c.getContext("2d");
+let durum="basla", puan=0, onceki=0; const tus={};
+function boyutla(){c.width=innerWidth;c.height=innerHeight}
+function yeni(){puan=0;durum="oyun"}
+function guncelle(dt){ puan+=dt }
+function ciz(){x.clearRect(0,0,c.width,c.height);x.fillText(durum+" "+Math.floor(puan),20,20)}
+function dongu(t){const dt=Math.min((t-onceki)/1000,0.05);onceki=t;if(durum==="oyun")guncelle(dt);ciz();requestAnimationFrame(dongu)}
+addEventListener("resize",boyutla);
+addEventListener("keydown",e=>{tus[e.key]=true;if(durum!=="oyun")yeni()});
+addEventListener("keyup",e=>tus[e.key]=false);
+addEventListener("pointerdown",()=>{if(durum!=="oyun")yeni()});
+boyutla();requestAnimationFrame(dongu);
+</script>
+'''
 
 def haberler(soru):
     k = soru.lower()

@@ -298,14 +298,18 @@ function acmaIstegi(mesaj, hedef) {
     github:"https://github.com", twitch:"https://www.twitch.tv", instagram:"https://www.instagram.com", google:"https://www.google.com"};
   let ad, adres;
   const fiil = / (aç|açsana|açıver|açar ?mısın|açabilir ?misin|gir|ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/;
-  if (!fiil.test(k) || k.length > 80 || /nasıl|neden|niye|satranç|sohbet|dosya/.test(k)) return false;
+  // Uygulama adı ve "aç" geçiyorsa cümlenin geri kalanı önemli değil
+  const uygAd = (k.match(/(?:^| )(discord|spotify|steam)/) || [])[1];
+  const acVar = /(^| )(aç|açsana|açıver|açın|açar ?mısın|açabilir ?misin)( |$)/.test(k);
+  const uygIstek = uygAd && acVar && k.length <= 80 && !/nasıl|neden|niye|google|youtube|site|web|hesap|sunucu/.test(k);
+  if (!uygIstek) if (!fiil.test(k) || k.length > 80 || /nasıl|neden|niye|satranç|sohbet|dosya/.test(k)) return false;
   let kalan = k.replace(fiil, "").replace(/^bana /, "").trim();
   const yer = (kalan.match(/(?:^| )(google|youtube)(?:da|dan|de|den)?(?: |$)/) || [])[1];
   kalan = kalan.replace(/(^| )(google|youtube)(da|dan|de|den)(?= |$)/, "").trim();
   const UYGULAMALAR = {discord:"discord://", spotify:"spotify:", steam:"steam://open/main"};
   const uyg = kalan.match(/^(discord|spotify|steam)(?:u|ü|ı|i)?(?: (?:uygulamasını|uygulamasi|uygulaması|uygulama|programını|programı))?$/);
   const site = kalan.match(/^(discord|youtube|spotify|github|twitch|instagram|google)(?:u|ü|ı|i|yi|yu|a|e|ya)?(?: (?:yeni )?sekme)?$/);
-  if (uyg && !yer) { ad = uyg[1] + " uygulaması"; adres = UYGULAMALAR[uyg[1]]; }
+  if (uygIstek || (uyg && !yer)) { const u = uygIstek ? uygAd : uyg[1]; ad = u + " uygulaması"; adres = UYGULAMALAR[u]; }
   else if (site) { ad = site[1]; adres = SITELER[ad]; }
   else if (/^(yeni )?(bir )?sekme$/.test(kalan) || !kalan) { ad = yer || "yeni sekme"; adres = SITELER[yer || "google"]; }
   else {

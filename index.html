@@ -297,10 +297,14 @@ function acmaIstegi(mesaj) {
   const SITELER = {discord:"https://discord.com/channels/@me", youtube:"https://www.youtube.com", spotify:"https://open.spotify.com",
     github:"https://github.com", twitch:"https://www.twitch.tv", instagram:"https://www.instagram.com", google:"https://www.google.com"};
   let ad, adres;
-  const arama = k.match(/^(googleda|youtubeda) (.+?) ara(t)?$/);
+  const arama = k.match(/^(?:bana )?(google|youtube)(?:da|dan|de|den)? (.+?) (?:ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/)
+    || k.match(/^(.+?) (google|youtube)(?:da|dan|de|den)? (?:ara|arat|arasana|aratsana|arar ?mısın|aratır ?mısın)$/);
   if (arama) {
-    ad = arama[2] + " araması";
-    adres = (arama[1] === "googleda" ? "https://www.google.com/search?q=" : "https://www.youtube.com/results?search_query=") + encodeURIComponent(arama[2]);
+    const ters = !/^(google|youtube)$/.test(arama[1]);
+    const nerede = ters ? arama[2] : arama[1];
+    const ne = ters ? arama[1] : arama[2];
+    ad = ne + " araması";
+    adres = (nerede === "google" ? "https://www.google.com/search?q=" : "https://www.youtube.com/results?search_query=") + encodeURIComponent(ne);
   } else {
     const istek = /(^| )(aç|açsana|açıver|açar ?mısın|açabilir ?misin|gir)( |$)/.test(k) && !/nasıl|neden|niye/.test(k) && k.length < 60;
     const site = Object.keys(SITELER).filter(s => k.includes(s)).sort((x, y) => (x === "google") - (y === "google"))[0];

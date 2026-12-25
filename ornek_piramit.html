@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#1b1208;color:#f5d67b;font:14px monospace;text-align:center;touch-action:none}canvas{width:min(96vw,95vh);image-rendering:pixelated}button{font:20px monospace;padding:8px 14px;margin:2px;user-select:none;touch-action:none}</style>
+<canvas id="c" width="176" height="160"></canvas>
+<div><button data-t="ArrowLeft">◀</button><button data-t="ArrowUp">▲</button><button data-t="ArrowDown">▼</button><button data-t="ArrowRight">▶</button><button data-t="Shift">KOŞ</button></div>
+<script>
+const x=c.getContext("2d"), B=16, tus={};
+// # duvar, P oyuncu, K anahtar, E kapı, T diken tuzağı
+const BOLUMLER=[
+["###########","#P..#.....#","#.#.#.###.#","#.#...#K..#","#.#####.#.#","#...T...#.#","###.###.#.#","#.....#..E#","###########"],
+["###########","#P....#..K#","####.##.#.#","#..T....#.#","#.####.##.#","#....#....#","#.##.####T#","#.#......E#","###########"],
+["###########","#P#...T...#","#.#.#####.#","#...#K..#.#","###.###.#.#","#T......#.#","#.#####T#.#","#.....#..E#","###########"]];
+let durum="basla", no=0, harita, o, anahtar, st=100, sure=0, bekle=0, onceki=0;
+function yukle(){harita=BOLUMLER[no].map(s=>[...s]);o={x:1,y:1};anahtar=false;st=100}
+function basla(){if(durum==="oyun")return;if(durum!=="yandin"){no=0;sure=0}yukle();durum="oyun"}
+function diken(){return Math.floor(sure*1000/900)%2===0}
+function yuru(){
+  const dx=tus.ArrowRight?1:tus.ArrowLeft?-1:0, dy=dx?0:tus.ArrowDown?1:tus.ArrowUp?-1:0;
+  if(!dx&&!dy)return false;
+  const nx=o.x+dx, ny=o.y+dy, h=harita[ny][nx];
+  if(h==="#"||(h==="E"&&!anahtar))return false;
+  o={x:nx,y:ny};
+  if(h==="K"){anahtar=true;harita[ny][nx]="."}
+  if(h==="E"){if(++no===BOLUMLER.length)durum="bitti";else yukle()}
+  return true;
+}
+function guncelle(dt){
+  sure+=dt;bekle-=dt;
+  const kos=tus.Shift&&st>0;
+  if(bekle<=0&&yuru()){bekle=kos?0.09:0.18;if(kos)st=Math.max(0,st-6)}
+  if(!tus.Shift)st=Math.min(100,st+25*dt);
+  if(durum==="oyun"&&harita[o.y][o.x]==="T"&&diken())durum="yandin";
+}
+function kare(px,py,w,h,renk){x.fillStyle=renk;x.fillRect(px,py,w,h)}
+function ciz(){
+  kare(0,0,176,160,"#c9a15a");
+  harita.forEach((s,j)=>s.forEach((h,i)=>{const px=i*B,py=j*B;
+    if(h==="#"){kare(px,py,B,B,"#6b4a22");kare(px+1,py+1,B-2,6,"#8a6230")}
+    if(h==="K"){kare(px+4,py+5,6,6,"#ffe34d");kare(px+9,py+7,5,2,"#ffe34d")}
+    if(h==="E")kare(px+2,py+1,12,15,anahtar?"#2fbf71":"#3a2410");
+    if(h==="T")for(let k=2;k<14;k+=4)kare(px+k,py+(diken()?4:11),2,diken()?9:2,"#8b1e1e");
+  }));
+  const px=o.x*B,py=o.y*B;
+  kare(px+4,py+2,8,5,"#f2c18d");kare(px+3,py+7,10,6,"#1f5fa8");kare(px+4,py+13,3,3,"#222");kare(px+9,py+13,3,3,"#222");
+  kare(0,146,176,14,"#000");kare(4,150,st*0.6,6,"#4ade80");
+  x.fillStyle="#fff";x.font="9px monospace";x.fillText("Bölüm "+Math.min(no+1,3)+"/3  "+Math.floor(sure)+" sn",72,156);
+  const yazi={basla:"PİRAMİT: dokun ve başla",yandin:"Tuzak! Tekrar dene",bitti:"Kazandın! "+Math.floor(sure)+" sn"}[durum];
+  if(yazi){kare(0,62,176,24,"#000c");x.fillStyle="#f5d67b";x.fillText(yazi,20,77)}
+}
+function dongu(t){const dt=Math.min((t-onceki)/1000,0.05);onceki=t;if(durum==="oyun")guncelle(dt);ciz();requestAnimationFrame(dongu)}
+addEventListener("keydown",e=>{tus[e.key]=true;if(e.key.startsWith("Arrow"))e.preventDefault();basla()});
+addEventListener("keyup",e=>tus[e.key]=false);
+addEventListener("blur",()=>{for(const k in tus)tus[k]=false});
+c.addEventListener("pointerdown",basla);
+document.querySelectorAll("button").forEach(b=>{const a=v=>e=>{e.preventDefault();tus[b.dataset.t]=v;if(v)basla()};
+  b.onpointerdown=a(true);b.onpointerup=b.onpointerleave=b.onpointercancel=a(false)});
+yukle();requestAnimationFrame(dongu);
+</script></html>

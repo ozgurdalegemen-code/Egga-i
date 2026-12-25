@@ -122,15 +122,38 @@ function ekle(yazi, sinif, resim) {
   p.append(yazi.replace(/^📷 /, "[Görsel] ").replace(/^📄 /, "[Dosya] ")); akis.append(p); asagi();
   return p;
 }
+const KAYITCI = "<scr" + "ipt>addEventListener('message',e=>{if(e.data!=='kaydet')return;try{const c=document.querySelector('canvas');const t=['video/mp4','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));const r=new MediaRecorder(c.captureStream(30),{mimeType:t,videoBitsPerSecond:5000000});const a=[];r.ondataavailable=d=>a.push(d.data);r.onstop=()=>parent.postMessage(new Blob(a,{type:t}),'*');r.start();setTimeout(()=>r.stop(),8000)}catch(h){parent.postMessage(String(h),'*')}})</scr" + "ipt>";
 function ciz(p, yazi) {
-  const k = !yazi.includes("```dosya:") && yazi.match(/```html\n([\s\S]*?)\n```/);
+  const k = !yazi.includes("```dosya:") && yazi.match(/```(html|video)\n([\s\S]*?)\n```/);
   if (k) {
     const c = document.createElement("iframe"), l = document.createElement("a");
-    c.sandbox = "allow-scripts"; c.srcdoc = k[1];
+    const video = k[1] === "video";
+    c.sandbox = "allow-scripts"; c.srcdoc = video ? "<scr" + "ipt>const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){return g.call(this,t,t.includes('webgl')?{...a,preserveDrawingBuffer:true}:a)}</scr" + "ipt>" + k[2] + KAYITCI : k[2];
     c.style.cssText = "display:block;width:min(640px,75vw);max-width:100%;height:420px;border:0;border-radius:8px;background:#fff";
-    l.href = URL.createObjectURL(new Blob([k[1]], {type:"text/html;charset=utf-8"}));
-    l.download = "egg-ai.html"; l.textContent = "İndir"; l.style.color = "inherit";
-    p.textContent = yazi.replace(k[0], "").trim() + "\n"; p.style.width = "85%"; p.append(c, l); asagi();
+    l.href = URL.createObjectURL(new Blob([k[2]], {type:"text/html;charset=utf-8"}));
+    l.download = "egg-ai.html"; l.textContent = "HTML indir"; l.style.color = "inherit";
+    p.textContent = yazi.replace(k[0], "").trim() + "\n"; p.style.width = "85%"; p.append(c);
+    if (!video) p.append(l);
+    else {
+      const b = buton("MP4 hazırla (8 sn)", () => {
+        b.disabled = true; b.textContent = "Kaydediliyor…";
+        const al = e => {
+          if (e.source !== c.contentWindow) return;
+          removeEventListener("message", al);
+          b.disabled = false; b.textContent = "Tekrar kaydet";
+          if (!(e.data instanceof Blob)) return alert("Video kaydedilemedi: " + e.data);
+          const v = document.createElement("a");
+          v.href = URL.createObjectURL(e.data);
+          v.download = "egg-ai." + (e.data.type.includes("mp4") ? "mp4" : "webm");
+          v.textContent = " " + v.download + " indir"; v.style.color = "inherit";
+          p.append(v); asagi();
+        };
+        addEventListener("message", al);
+        c.contentWindow.postMessage("kaydet", "*");
+      });
+      p.append(b);
+    }
+    asagi();
     return true;
   }
   const d = yazi.match(/```dosya:([^\n]+)\n([\s\S]*?)\n```/);
@@ -148,7 +171,18 @@ function ciz(p, yazi) {
   resim.src = adres; resim.style.cssText = "width:min(640px,75vw);max-width:100%;background:#fff";
   resim.onload = asagi;
   resim.onerror = () => { p.textContent = "Çizim bozuk çıktı, yeniden oluştur."; };
-  link.href = adres; link.download = "egg-ai.svg"; link.textContent = "İndir"; link.style.color = "inherit";
+  link.href = "#"; link.textContent = "PNG indir";
+  link.onclick = async e => {
+    e.preventDefault();
+    try {
+      await resim.decode();
+      const t = document.createElement("canvas");
+      t.width = 1600; t.height = Math.round(1600 * (resim.naturalHeight / resim.naturalWidth || .5625));
+      t.getContext("2d").drawImage(resim, 0, 0, t.width, t.height);
+      const i = document.createElement("a");
+      i.href = t.toDataURL("image/png"); i.download = "egg-ai.png"; i.click();
+    } catch { alert("PNG oluşturulamadı."); }
+  }; link.style.color = "inherit";
   p.textContent = ""; p.append(resim, link);
   return true;
 }

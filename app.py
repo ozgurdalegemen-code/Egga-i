@@ -121,6 +121,10 @@ def ana_sayfa():
 def piramit():
     return send_file("ornek_piramit.html")
 
+@app.get("/firebase-config.js")
+def firebase_ayar():
+    return send_file("firebase-config.js")
+
 @app.post("/sohbet")
 def sohbet():
     veri = request.get_json(silent=True) or {}
